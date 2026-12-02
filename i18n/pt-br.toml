@@ -264,3 +264,45 @@ other = "Módulo"
 
 [tag_unknown]
 other = "Desconhecido"
+
+[language]
+other = "Idioma"
+
+[toggle_menu]
+other = "Abrir ou fechar navegação"
+
+[close_menu]
+other = "Fechar navegação"
+
+[switch_to_dark]
+other = "Mudar para tema escuro"
+
+[switch_to_light]
+other = "Mudar para tema claro"
+
+[pages_heading]
+other = "Páginas nesta seção"
+
+[footer_tagline]
+other = "Documentação e recursos curados para a comunidade Godot."
+
+[home_badge]
+other = "Documentação Godot Engine"
+
+[home_cta_hub]
+other = "Explorar Hub de Recursos"
+
+[home_cta_start]
+other = "Começar na Godot"
+
+[close_dialog]
+other = "Fechar visualização da imagem"
+
+[image_preview]
+other = "Visualização ampliada da imagem"
+
+[skip_to_content]
+other = "Pular para o conteúdo"
+
+[on_this_section]
+other = "Navegação"

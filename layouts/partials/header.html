@@ -1,324 +1,83 @@
-<header class="header-main">
-  <div class="header-container">
-    <a href="{{ "/guara-docs" | relURL }}" class="site-logo">
-      <img src="{{ "favicon-32x32.png" | relURL }}" alt="{{ .Site.Title }}" class="logo-icon">
-      <span class="site-title">{{ .Site.Title }}</span>
-    </a>
-
-    <nav class="header-links">
-      <button type="button" class="menu-toggle header-menu-toggle" aria-label="Toggle menu" aria-controls="site-sidebar" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="menu-icon">
+{{- $hubPage := .Site.GetPage "section" "hub" -}}
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <button
+        type="button"
+        class="icon-btn menu-toggle-btn"
+        aria-label="{{ T "toggle_menu" | default "Toggle navigation" }}"
+        aria-controls="site-sidebar"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </button>
-      <div class="header-actions">
-        {{ $current := . }}
-        {{ $translationMap := dict }}
-        {{ range $current.AllTranslations }}
-          {{ $translationMap = merge $translationMap (dict .Lang .RelPermalink) }}
-        {{ end }}
-        <label class="lang-select-label" for="lang-select">{{ T "language" | default "Language" }}</label>
-        <select
-          id="lang-select"
-          class="lang-select"
-          aria-label="{{ T "language" | default "Language" }}"
-          onchange="if (this.value) { window.location.href = this.value; }"
-        >
-          {{ range .Sites }}
-            {{ $lang := .Language.Lang }}
-            {{ $label := .Language.LanguageName | default $lang }}
-            {{ $target := index $translationMap $lang }}
-            {{ if not $target }}
-              {{ $target = .Home.RelPermalink }}
-            {{ end }}
-            <option value="{{ $target }}" {{ if eq $current.Site.Language.Lang $lang }}selected{{ end }}>
-              {{ $label }}
-            </option>
-          {{ end }}
-        </select>
-        <a href="https://github.com/GuaraProductions/guara-docs" class="nav-btn github-btn" target="_blank" rel="noopener" aria-label="Guara Docs on GitHub">
-          {{ partial "icon" (dict "context" . "name" "fab github" "class" "header-github-svg") }}
-        </a>
 
-        <button type="button" class="theme-toggle header-theme-toggle" aria-label="Toggle theme">
-          {{ partial "icon" (dict "context" . "name" "fas moon" "class" "theme-icon") }}
-          {{ partial "icon" (dict "context" . "name" "fas sun" "class" "theme-icon") }}
-        </button>
-      </div>
-    </nav>
+      <a href="{{ .Site.Home.RelPermalink }}" class="site-brand">
+        <img src="{{ "favicon-32x32.png" | relURL }}" alt="" class="brand-icon" width="26" height="26">
+        <span>{{ .Site.Title }}</span>
+      </a>
+
+      {{ with $hubPage }}
+      <a href="{{ .RelPermalink }}" class="header-nav-pill{{ if eq $.Section "hub" }} is-active{{ end }}">
+        {{ .Title }}
+      </a>
+      {{ end }}
+    </div>
+
+    <div class="header-actions">
+      {{- $current := . -}}
+      {{- $translationMap := dict -}}
+      {{- range $current.AllTranslations -}}
+        {{- $translationMap = merge $translationMap (dict .Lang .RelPermalink) -}}
+      {{- end -}}
+      <label class="sr-only" for="lang-select">{{ T "language" | default "Language" }}</label>
+      <select
+        id="lang-select"
+        class="lang-select"
+        aria-label="{{ T "language" | default "Language" }}"
+        onchange="if (this.value) { window.location.href = this.value; }"
+      >
+        {{- range hugo.Sites -}}
+          {{- $lang := .Language.Lang -}}
+          {{- $label := .Language.Label | default $lang -}}
+          {{- $target := index $translationMap $lang -}}
+          {{- if not $target -}}
+            {{- $target = .Home.RelPermalink -}}
+          {{- end -}}
+          <option value="{{ $target }}" {{ if eq $current.Site.Language.Lang $lang }}selected{{ end }}>
+            {{ $label }}
+          </option>
+        {{- end -}}
+      </select>
+
+      <a
+        href="https://github.com/GuaraProductions/guara-docs"
+        class="icon-btn"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Guara Docs on GitHub"
+      >
+        <svg viewBox="0 0 496 512" aria-hidden="true">
+          <path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/>
+        </svg>
+      </a>
+
+      <button type="button" class="icon-btn theme-toggle">
+        <span class="theme-state-dark">
+          <svg viewBox="0 0 512 512" aria-hidden="true">
+            <path d="M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z"/>
+          </svg>
+          <span class="sr-only">{{ T "switch_to_dark" | default "Switch to dark theme" }}</span>
+        </span>
+        <span class="theme-state-light">
+          <svg viewBox="0 0 512 512" aria-hidden="true">
+            <path d="M256 160c-52.9 0-96 43.1-96 96s43.1 96 96 96 96-43.1 96-96-43.1-96-96-96zm246.4 80.5l-94.7-47.3 33.5-100.4c4.5-13.6-8.4-26.5-21.9-21.9l-100.4 33.5-47.4-94.8c-6.4-12.8-24.6-12.8-31 0l-47.3 94.7L92.7 70.8c-13.6-4.5-26.5 8.4-21.9 21.9l33.5 100.4-94.7 47.4c-12.8 6.4-12.8 24.6 0 31l94.7 47.3-33.5 100.5c-4.5 13.6 8.4 26.5 21.9 21.9l100.4-33.5 47.3 94.7c6.4 12.8 24.6 12.8 31 0l47.3-94.7 100.4 33.5c13.6 4.5 26.5-8.4 21.9-21.9l-33.5-100.4 94.7-47.3c13-6.5 13-24.7.2-31.1zm-155.9 106c-49.9 49.9-131.1 49.9-181 0-49.9-49.9-49.9-131.1 0-181 49.9-49.9 131.1-49.9 181 0 49.9 49.9 49.9 131.1 0 181z"/>
+          </svg>
+          <span class="sr-only">{{ T "switch_to_light" | default "Switch to light theme" }}</span>
+        </span>
+      </button>
+    </div>
   </div>
 </header>
-
-<style>
-  .header-main {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: var(--header-height);
-    background: var(--color-bg-light);
-    border-bottom: 2px solid #3b82f6;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
-  }
-
-  .header-container {
-    width: 100%;
-    padding: 0 1.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .site-logo {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--color-text-light);
-    text-decoration: none;
-    transition: transform 0.2s;
-  }
-
-  /* Hide textual site title on small screens; show on desktop */
-  .site-title {
-    display: none;
-  }
-
-  @media (min-width: 769px) {
-    .site-title {
-      display: inline-block;
-    }
-  }
-
-.dark .header-main {
-  background: var(--color-bg-dark);
-  border-bottom-color: #1f2937;
-}
-
-.dark .site-logo {
-  color: var(--color-text-dark);
-}
-
-  .logo-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    display: inline-block;
-    object-fit: contain;
-  }
-
-  .site-logo:hover {
-    transform: scale(1.02);
-  }
-
-  .nav-btn {
-    background: #3b82f6;
-    color: var(--color-text-light);
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    font-size: 0.875rem;
-    font-weight: 600;
-    transition: background 0.2s;
-  }
-
-  .nav-btn:hover {
-    background: #2563eb;
-  }
-
-  .header-links {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    margin-left: auto;
-  }
-
-  .header-actions {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .lang-select-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-  }
-
-  .lang-select {
-    appearance: none;
-    background: var(--color-bg-light);
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
-    color: var(--color-text-light);
-    font-size: 0.875rem;
-    font-weight: 600;
-    padding: 0.35rem 2rem;
-    cursor: pointer;
-    line-height: 1.2;
-    text-align: center;
-    text-align-last: center;
-  }
-
-  .lang-select:focus {
-    outline: 2px solid #93c5fd;
-    outline-offset: 2px;
-  }
-
-  .lang-select:hover {
-    border-color: #bfdbfe;
-  }
-
-  .lang-select {
-    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-      linear-gradient(135deg, currentColor 50%, transparent 50%);
-    background-position: calc(100% - 1rem) 0.65rem, calc(100% - 0.7rem) 0.65rem;
-    background-size: 6px 6px, 6px 6px;
-    background-repeat: no-repeat;
-  }
-
-  .dark .lang-select {
-    background: var(--color-bg-dark);
-    color: var(--color-text-dark);
-    border-color: #1f2937;
-  }
-
-  .header-menu-toggle {
-    padding: 0.5rem;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    border-radius: 0.5rem;
-    color: var(--color-text-light);
-  }
-
-  .dark .header-menu-toggle {
-    color: var(--color-text-dark);
-  }
-
-  .header-menu-toggle:hover {
-    background: rgba(255,255,255,0.04);
-  }
-
-  .menu-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    display: block;
-  }
-
-  @media (min-width: 769px) {
-    .header-menu-toggle {
-      display: none;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .header-container {
-      padding: 0 1rem;
-    }
-
-    .site-logo {
-      display: none;
-    }
-
-    .header-links {
-      position: relative;
-      width: 100%;
-      margin-left: 0;
-      justify-content: space-between;
-    }
-
-    .header-actions {
-      flex: 1;
-      justify-content: flex-end;
-      min-width: 0;
-    }
-
-    .lang-select {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: calc(100% - 8rem);
-    }
-  }
-
-  .github-btn {
-    background: transparent;
-    color: white;
-    padding: 0.5rem;
-    border-radius: 0.5rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-  }
-
-  .github-btn svg {
-    display: block;
-  }
-
-  .github-btn svg,
-  .github-btn .icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    display: block;
-  }
-
-  .github-btn {
-    padding: 0.25rem;
-  }
-
-  /* Icon color follows theme for proper contrast */
-  .github-btn,
-  .theme-toggle {
-    color: var(--color-text-light);
-  }
-
-  .github-btn svg,
-  .github-btn .icon,
-  .theme-toggle svg,
-  .theme-toggle .icon {
-    fill: currentColor;
-    color: inherit;
-  }
-
-  .dark .github-btn,
-  .dark .theme-toggle {
-    color: var(--color-text-dark);
-  }
-
-  .header-theme-toggle {
-    padding: 0.5rem;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    border-radius: 0.5rem;
-    color: #d1d5db;
-  }
-
-  .header-theme-toggle:hover {
-    background: rgba(255,255,255,0.04);
-  }
-
-  /* Ensure module-rendered SVGs inside theme-toggle are sized */
-  .theme-toggle .icon,
-  .theme-toggle .theme-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    display: none;
-  }
-
-  .theme-toggle .icon.active,
-  .theme-toggle .theme-icon.active {
-    display: block;
-  }
-</style>
-

@@ -1,81 +1,116 @@
-<div class="sidebar-overlay" data-sidebar-overlay></div>
-<aside class="sidebar" id="site-sidebar" aria-hidden="true">
-  <a href="{{ "/guara-docs" | relURL }}" class="sidebar-mobile-brand" aria-label="{{ .Site.Title }}">
-    <img src="{{ "favicon-32x32.png" | relURL }}" alt="{{ .Site.Title }}" class="sidebar-mobile-brand-icon">
-    <span class="sidebar-mobile-brand-text">{{ .Site.Title }}</span>
-  </a>
+<div class="sidebar-backdrop" data-sidebar-backdrop></div>
+<aside class="sidebar" id="site-sidebar" aria-label="{{ T "on_this_section" | default "Navigation" }}">
+  <div class="sidebar-mobile-header">
+    <a href="{{ .Site.Home.RelPermalink }}" class="site-brand">
+      <img src="{{ "favicon-32x32.png" | relURL }}" alt="" class="brand-icon" width="24" height="24">
+      <span>{{ .Site.Title }}</span>
+    </a>
+    <button
+      type="button"
+      class="icon-btn sidebar-close-btn"
+      aria-label="{{ T "close_menu" | default "Close navigation" }}"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <p class="sidebar-nav-title">{{ T "on_this_section" | default "Navigation" }}</p>
+
   <nav>
     <ul class="nav-list">
-      {{ $currentPage := . }}
+      {{- $currentPage := . -}}
 
-      {{/* Root pages */}}
-      {{ range .Site.RegularPages }}
-        {{ if eq .Parent .Site.Home }}
-        <li class="nav-item">
+      <li>
+        <a
+          href="{{ .Site.Home.RelPermalink }}"
+          class="nav-link{{ if $currentPage.IsHome }} is-active{{ end }}"
+          {{ if $currentPage.IsHome }}aria-current="page"{{ end }}
+        >
+          {{ .Site.Home.Title }}
+        </a>
+      </li>
+
+      {{- range .Site.RegularPages -}}
+        {{- if eq .Parent .Site.Home -}}
+        <li>
           <a
             href="{{ .RelPermalink }}"
-            class="nav-link {{ if eq .RelPermalink $currentPage.RelPermalink }}active{{ end }}"
+            class="nav-link{{ if eq .RelPermalink $currentPage.RelPermalink }} is-active{{ end }}"
+            {{ if eq .RelPermalink $currentPage.RelPermalink }}aria-current="page"{{ end }}
           >
             {{ .Title }}
           </a>
         </li>
-        {{ end }}
-      {{ end }}
+        {{- end -}}
+      {{- end -}}
 
-      {{/* Sections with children */}}
-      {{ range .Site.Sections }}
-        {{ $isHub := eq .Section "hub" }}
-        {{ $showChildren := and .Pages (not $isHub) }}
-        <li class="nav-section" data-section="{{ .Title }}">
-          <div class="nav-section-header" {{ if $showChildren }}onclick="toggleSection(this)"{{ end }}>
-            {{ if $showChildren }}
-            <svg class="nav-section-toggle expanded" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-            </svg>
-            {{ end }}
-            <a href="{{ .RelPermalink }}" class="nav-link {{ if eq .RelPermalink $currentPage.RelPermalink }}active{{ end }}" style="padding: 0; background: none !important;">
-              {{ .Title }}
-            </a>
-          </div>
-          {{ if $showChildren }}
-          <ul class="nav-section-children nav-list">
-            {{ template "nav-tree" (dict "Pages" .Pages "CurrentPage" $currentPage "Level" 1) }}
-          </ul>
-          {{ end }}
+      {{- range .Site.Sections -}}
+        {{- $isHub := eq .Section "hub" -}}
+        {{- $showChildren := and .Pages (not $isHub) -}}
+        {{- $isCurrent := eq .RelPermalink $currentPage.RelPermalink -}}
+        <li>
+          {{- if $showChildren -}}
+          <details class="nav-group" open>
+            <summary class="nav-group-summary">
+              <a
+                href="{{ .RelPermalink }}"
+                class="nav-group-link{{ if $isCurrent }} is-active{{ end }}"
+                {{ if $isCurrent }}aria-current="page"{{ end }}
+              >
+                {{ .Title }}
+              </a>
+            </summary>
+            <ul class="nav-list nav-children">
+              {{ template "nav-tree" (dict "Pages" .Pages "CurrentPage" $currentPage) }}
+            </ul>
+          </details>
+          {{- else -}}
+          <a
+            href="{{ .RelPermalink }}"
+            class="nav-link{{ if $isCurrent }} is-active{{ end }}"
+            {{ if $isCurrent }}aria-current="page"{{ end }}
+          >
+            {{ .Title }}
+          </a>
+          {{- end -}}
         </li>
-      {{ end }}
+      {{- end -}}
     </ul>
   </nav>
 </aside>
 
-{{/* Template recursivo para subseções */}}
-{{ define "nav-tree" }}
-  {{ range .Pages }}
-    {{ if .Pages }}
-      {{/* É uma subseção com páginas */}}
-      <li class="nav-section" data-section="{{ .Title }}">
-        <div class="nav-section-header" onclick="toggleSection(this)">
-          <svg class="nav-section-toggle expanded" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-          </svg>
-          <a href="{{ .RelPermalink }}" class="nav-link {{ if eq .RelPermalink $.CurrentPage.RelPermalink }}active{{ end }}" style="padding: 0; background: none !important;">
+{{- define "nav-tree" -}}
+  {{- range .Pages -}}
+    {{- $isCurrent := eq .RelPermalink $.CurrentPage.RelPermalink -}}
+    {{- if .Pages -}}
+    <li>
+      <details class="nav-group" open>
+        <summary class="nav-group-summary">
+          <a
+            href="{{ .RelPermalink }}"
+            class="nav-group-link{{ if $isCurrent }} is-active{{ end }}"
+            {{ if $isCurrent }}aria-current="page"{{ end }}
+          >
             {{ .Title }}
           </a>
-        </div>
-        <ul class="nav-section-children nav-list">
-          {{ template "nav-tree" (dict "Pages" .Pages "CurrentPage" $.CurrentPage "Level" (add $.Level 1)) }}
+        </summary>
+        <ul class="nav-list nav-children">
+          {{ template "nav-tree" (dict "Pages" .Pages "CurrentPage" $.CurrentPage) }}
         </ul>
-      </li>
-    {{ else }}
-      {{/* É uma página sem subpáginas */}}
-      <li class="nav-item">
-        <a
-          href="{{ .RelPermalink }}"
-          class="nav-link {{ if eq .RelPermalink $.CurrentPage.RelPermalink }}active{{ end }}"
-        >
-          {{ .Title }}
-        </a>
-      </li>
-    {{ end }}
-  {{ end }}
-{{ end }}
+      </details>
+    </li>
+    {{- else -}}
+    <li>
+      <a
+        href="{{ .RelPermalink }}"
+        class="nav-link{{ if $isCurrent }} is-active{{ end }}"
+        {{ if $isCurrent }}aria-current="page"{{ end }}
+      >
+        {{ .Title }}
+      </a>
+    </li>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -4,25 +4,25 @@
   {{ else }}
   <article class="prose">
     <h1>{{ .Title }}</h1>
-    <div>
-      {{ .Content }}
-    </div>
-    
-    {{ if .Pages }}
-    <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Páginas</h2>
-    <ul style="list-style: none; padding: 0;">
+    {{ .Content }}
+  </article>
+
+  {{ if .Pages }}
+  <section class="section-pages" aria-labelledby="section-pages-heading">
+    <h2 id="section-pages-heading" class="section-pages-title">{{ T "pages_heading" | default "Pages" }}</h2>
+    <ul class="section-pages-grid">
       {{ range .Pages }}
-      <li style="margin-bottom: 0.5rem;">
-        <a href="{{ .RelPermalink }}" style="color: var(--color-link); text-decoration: none;">
-          {{ .Title }}
+      <li>
+        <a href="{{ .RelPermalink }}" class="section-page-card">
+          <span class="section-page-card-title">{{ .Title }}</span>
+          {{ with .Description }}
+          <span class="section-page-card-desc">{{ . }}</span>
+          {{ end }}
         </a>
-        {{ with .Description }}
-        <p style="color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem;">{{ . }}</p>
-        {{ end }}
       </li>
       {{ end }}
     </ul>
-    {{ end }}
-  </article>
+  </section>
+  {{ end }}
   {{ end }}
 {{ end }}

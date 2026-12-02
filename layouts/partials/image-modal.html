@@ -1,61 +1,75 @@
-<!-- Place in layouts > partials > image-modal.html -->
-<!-- Use the partial at the bottom of any page in which you want magnific pop-up images,
-  or simply place at the bottom of baseof.html -->
-<!-- Modal will open upon clicking the image. Modal will close with clicking the x or image. -->
-
-<!-- The Modal -->
-<div id="myModal" class="modal">
-  <button class="modal-close" onclick="closeModal()" style="position: fixed; top: 1rem; right: 1rem; z-index: 1001;">close</button>
-  <div class="modal-content" style="display: flex; justify-content: center; align-items: flex-start; min-height: 100%; padding: 4rem 2rem 2rem;">
-    <img class="modal-pic" id="modalPic" onclick="closeModal()" style="width: auto; height: auto; display: block; cursor: zoom-out;">
+<dialog
+  id="image-lightbox"
+  class="lightbox"
+  closedby="any"
+  aria-label="{{ T "image_preview" | default "Expanded image preview" }}"
+>
+  <div class="lightbox-frame">
+    <div class="lightbox-bar">
+      <span id="lightbox-caption" class="lightbox-caption"></span>
+      <form method="dialog">
+        <button
+          type="submit"
+          class="lightbox-close"
+          aria-label="{{ T "close_dialog" | default "Close image preview" }}"
+          autofocus
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
   </div>
-</div>
+</dialog>
 
 <script>
-// Open the Modal
-function openModal(clicked_id) {
-  var element = document.getElementById(clicked_id);
-  if (!element) {
-    console.error('Elemento não encontrado:', clicked_id);
-    return;
-  }
-  
-  var src = element.src;
-  console.log('URL original da imagem:', src);
-  
-  if (src.includes("#")) {
-    src = src.substring(0, src.indexOf( "#" ));
-  };
-  
-  console.log('URL final para o modal:', src);
-  
-  var modalPic = document.getElementById("modalPic");
-  modalPic.src = src;
-  
-  // Verificar se a imagem carregou
-  modalPic.onerror = function() {
-    console.error('Erro ao carregar imagem no modal:', src);
-  };
-  
-  modalPic.onload = function() {
-    console.log('Imagem carregada com sucesso no modal');
-  };
-  
-  document.getElementById("myModal").style.display = "block";
-  
-  // Ensures the site footer is not shown in front of the modal.
-  var footer = document.getElementById("site-footer");
-  if (footer) {
-    footer.style.display = "none";
-  }
-}
+  (() => {
+    const dialog = document.getElementById('image-lightbox');
+    const img = document.getElementById('lightbox-img');
+    const caption = document.getElementById('lightbox-caption');
+    if (!dialog || !img) return;
 
-// Close the Modal
-function closeModal() { 
-  // prevents flashing last modal image while new id is loading on open
-  document.getElementById("modalPic").src = "";
-  document.getElementById("myModal").style.display = "none";
-  // See note above regarding the footer 
-  document.getElementById("site-footer").style.display = "block";
-}
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-lightbox-src]');
+      if (!trigger) return;
+
+      let src = trigger.dataset.lightboxSrc || '';
+      if (src.includes('#')) src = src.substring(0, src.indexOf('#'));
+
+      const alt = trigger.dataset.lightboxAlt || '';
+      const title = trigger.dataset.lightboxTitle || alt;
+
+      img.src = src;
+      img.alt = alt;
+      if (caption) caption.textContent = title;
+      dialog.showModal();
+    });
+
+    img.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('close', () => {
+      img.src = '';
+      img.alt = '';
+      if (caption) caption.textContent = '';
+    });
+
+    // Light-dismiss fallback for browsers without <dialog closedby="any">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e) => {
+        const rect = dialog.getBoundingClientRect();
+        return e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+      });
+    }
+  })();
 </script>

@@ -1,35 +1,8 @@
-<style>
-  .site-footer {
-    background: #ffffff;
-    border-top: 1px solid var(--color-border-light);
-    margin-top: 3rem;
-  }
-  
-  .dark .site-footer {
-    background: #111827;
-    border-top-color: var(--color-border-dark);
-  }
-  
-  .footer-container {
-    max-width: 80rem;
-    margin: 0 auto;
-    padding: 1.5rem 1rem;
-  }
-  
-  .footer-text {
-    text-align: center;
-    color: #6b7280;
-  }
-  
-  .dark .footer-text {
-    color: #9ca3af;
-  }
-</style>
-
 <footer id="site-footer" class="site-footer">
-  <div class="footer-container">
-    <p class="footer-text">
-      &copy; {{ now.Year }} {{ .Site.Title }}. Feito com ❤️ usando Hugo e TailBliss.
-    </p>
+  <div class="footer-inner">
+    <p>&copy; {{ now.Year }} {{ .Site.Title }} &middot; {{ T "footer_tagline" | default .Site.Params.description }}</p>
+    <div class="footer-links">
+      <a href="https://github.com/GuaraProductions/guara-docs" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
   </div>
 </footer>
